@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AboutPage({ params }: Props) {
   const locale: Locale = (await params).locale === 'ar' ? 'ar' : 'en';
   const ar = locale === 'ar';
-  const about = getDynamicContent()[locale].about;
+  const localeData = getDynamicContent()[locale];
+  const about = localeData.about;
   return <>
     <PageHeader locale={locale} crumb={ar ? 'من نحن' : 'About us'} title={ar ? 'شريكك في الإبداع والاستراتيجية الرقمية' : 'Your partner in creativity and digital strategy'} />
     <div className="agency-shell">
@@ -37,7 +38,7 @@ export default async function AboutPage({ params }: Props) {
     </div>
     <VisionMissionSection locale={locale} />
     <MilestonesSection locale={locale} />
-    <PartnersQuote locale={locale} />
+    <PartnersQuote locale={locale} clients={localeData.clients} />
     <CtaBanner locale={locale} />
   </>;
 }

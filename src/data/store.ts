@@ -29,6 +29,20 @@ function readStore(): StoredContent {
   const stored = JSON.parse(readFileSync(storageFile, 'utf8')) as StoredContent;
   return {
     ...stored,
+    content: {
+      en: {
+        ...siteContent.en,
+        ...stored.content?.en,
+        clients: stored.content?.en?.clients ?? siteContent.en.clients,
+        blogs: stored.content?.en?.blogs ?? siteContent.en.blogs,
+      },
+      ar: {
+        ...siteContent.ar,
+        ...stored.content?.ar,
+        clients: stored.content?.ar?.clients ?? siteContent.ar.clients,
+        blogs: stored.content?.ar?.blogs ?? siteContent.ar.blogs,
+      },
+    },
     company: {
       ...stored.company,
       socialLinks: { ...companyData.socialLinks, ...stored.company.socialLinks },

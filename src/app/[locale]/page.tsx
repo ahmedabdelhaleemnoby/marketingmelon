@@ -32,7 +32,7 @@ export default async function HomePage({ params }: HomePageProps) {
       <MilestonesSection locale={locale} />
 
       {/* 4. Partners in Success Quote Banner */}
-      <PartnersQuote locale={locale} />
+      <PartnersQuote locale={locale} clients={content.clients} />
 
       {/* 5. Our Vision & Our Mission Section */}
       <VisionMissionSection locale={locale} />

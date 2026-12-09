@@ -3,8 +3,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Locale, ServiceItem, ProjectItem } from '@/types/content';
+import { Locale, ServiceItem, ProjectItem, ClientItem, BlogPost } from '@/types/content';
 import { ProjectEditor } from './ProjectEditor';
+import { ClientEditor } from './ClientEditor';
+import { BlogEditor } from './BlogEditor';
+import { uploadMultipleMediaFiles } from './upload-utils';
 import { siteContent, companyData } from '@/data/content';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -39,6 +42,9 @@ import {
   UploadCloud,
   ChevronRight,
   Maximize2,
+  Users,
+  FileText,
+  Film,
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -167,6 +173,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialLocale })
     } catch {
       setSaveStatus('error');
     }
+  };
+
+  // Multi-file upload handler for Media Library
+  const handleMultiMediaUpload = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    setUploadingSlot('general');
+    setUploadMessage(null);
+    const { uploaded, errors } = await uploadMultipleMediaFiles(files, 'general');
+    setCacheBuster(Date.now());
+    await fetchMedia();
+    if (errors.length > 0) {
+      setUploadMessage({
+        type: 'error',
+        text: `Uploaded ${uploaded.length}/${files.length}. Errors: ${errors[0]}`,
+      });
+    } else {
+      setUploadMessage({
+        type: 'success',
+        text: `Uploaded ${uploaded.length} file(s) to library.`,
+      });
+    }
+    setTimeout(() => setUploadMessage(null), 4000);
+    setUploadingSlot(null);
   };
 
   // Direct File Upload Handler
@@ -486,7 +516,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialLocale })
                 { id: 'media', label: '📸 Change Images & Media', icon: ImageIcon, highlight: true },
                 { id: 'hero', label: 'Hero & Brand Artwork', icon: Sparkles },
                 { id: 'services', label: `Services (${content.en.services.length})`, icon: Layers },
-                { id: 'projects', label: 'Projects & Case Studies', icon: FolderKanban },
+                { id: 'clients', label: `Clients (${(content.en.clients || []).length})`, icon: Users },
+                { id: 'projects', label: `Projects (${content.en.projects.length})`, icon: FolderKanban },
+                { id: 'blogs', label: `Blog Posts (${(content.en.blogs || []).length})`, icon: FileText },
                 {
                   id: 'inquiries',
                   label: 'Leads & Inquiries',
@@ -1014,18 +1046,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialLocale })
                     </p>
                   </div>
 
-                  {/* Upload Button */}
+                  {/* Upload Button (Multi-file) */}
                   <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF3B53] text-white font-bold text-xs hover:bg-[#E0263E] cursor-pointer shadow-md transition-all">
                     <UploadCloud className="w-4 h-4" />
-                    <span>Upload New Image File</span>
+                    <span>
+                      {uploadingSlot === 'general'
+                        ? 'Uploading...'
+                        : 'Upload Images / Videos'}
+                    </span>
                     <input
                       ref={generalFileInputRef}
                       type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      multiple
+                      accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
                       className="hidden"
                       onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleFileUpload(file, 'general');
+                        void handleMultiMediaUpload(e.target.files);
+                        e.target.value = '';
                       }}
                     />
                   </label>
@@ -1082,17 +1119,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialLocale })
                       key={item.url}
                       className="group p-3 rounded-2xl bg-[#FAF9F5] border border-[#EBE8DE] hover:border-[#FF3B53] flex flex-col justify-between transition-all space-y-2 shadow-xs"
                     >
-                      {/* Image Thumbnail */}
+                      {/* Image / Video Thumbnail */}
                       <div
                         onClick={() => setPreviewModalUrl(item.url)}
                         className="relative h-28 w-full rounded-xl bg-white border border-[#EBE8DE] flex items-center justify-center overflow-hidden cursor-pointer p-1"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={`${item.url}?v=${cacheBuster}`}
-                          alt={item.name}
-                          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
-                        />
+                        {/\.(mp4|webm)$/i.test(item.url) ? (
+                          <div className="flex flex-col items-center gap-1 text-[#FF3B53]">
+                            <Film className="w-8 h-8" />
+                            <span className="text-[10px] font-bold uppercase">VIDEO</span>
+                          </div>
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={`${item.url}?v=${cacheBuster}`}
+                            alt={item.name}
+                            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
+                          />
+                        )}
                       </div>
 
                       {/* File Info */}
@@ -1390,7 +1434,125 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialLocale })
             </div>
           )}
 
-          {activeTab === 'projects' && <ProjectEditor locale={editingLang} projects={currentLangContent.projects}
+          {activeTab === 'clients' && (
+            <ClientEditor
+              locale={editingLang}
+              clients={currentLangContent.clients || []}
+              onChange={(clients) =>
+                setContent((prev) => ({
+                  ...prev,
+                  [editingLang]: { ...prev[editingLang], clients },
+                }))
+              }
+              onSharedChange={(id, patch) =>
+                setContent((prev) => ({
+                  ...prev,
+                  en: {
+                    ...prev.en,
+                    clients: (prev.en.clients || []).map((c) =>
+                      c.id === id ? { ...c, ...patch } : c
+                    ),
+                  },
+                  ar: {
+                    ...prev.ar,
+                    clients: (prev.ar.clients || []).map((c) =>
+                      c.id === id ? { ...c, ...patch } : c
+                    ),
+                  },
+                }))
+              }
+              onImagesChange={(id, images) =>
+                setContent((prev) => ({
+                  ...prev,
+                  en: {
+                    ...prev.en,
+                    clients: (prev.en.clients || []).map((c) =>
+                      c.id === id ? { ...c, images } : c
+                    ),
+                  },
+                  ar: {
+                    ...prev.ar,
+                    clients: (prev.ar.clients || []).map((c) =>
+                      c.id === id ? { ...c, images } : c
+                    ),
+                  },
+                }))
+              }
+              onMove={(id, direction) =>
+                setContent((prev) => {
+                  const list = prev[editingLang].clients || [];
+                  const ordered = list.toSorted(
+                    (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
+                  );
+                  const i = ordered.findIndex((c) => c.id === id);
+                  const next = i + direction;
+                  if (i < 0 || next < 0 || next >= ordered.length) return prev;
+                  [ordered[i], ordered[next]] = [ordered[next], ordered[i]];
+                  const order = new Map(ordered.map((c, idx) => [c.id, idx]));
+                  return {
+                    ...prev,
+                    en: {
+                      ...prev.en,
+                      clients: (prev.en.clients || []).map((c) => ({
+                        ...c,
+                        sortOrder: order.get(c.id) ?? 999,
+                      })),
+                    },
+                    ar: {
+                      ...prev.ar,
+                      clients: (prev.ar.clients || []).map((c) => ({
+                        ...c,
+                        sortOrder: order.get(c.id) ?? 999,
+                      })),
+                    },
+                  };
+                })
+              }
+              onAdd={(id) =>
+                setContent((prev) => {
+                  const nextOrder =
+                    Math.max(
+                      0,
+                      ...(prev.en.clients || []).map((c) => c.sortOrder ?? 0)
+                    ) + 1;
+                  const base: ClientItem = {
+                    id,
+                    name: 'New Client',
+                    subtitle: '',
+                    images: [],
+                    published: true,
+                    sortOrder: nextOrder,
+                  };
+                  return {
+                    ...prev,
+                    en: { ...prev.en, clients: [...(prev.en.clients || []), base] },
+                    ar: {
+                      ...prev.ar,
+                      clients: [
+                        ...(prev.ar.clients || []),
+                        { ...base, name: 'عميل جديد' },
+                      ],
+                    },
+                  };
+                })
+              }
+              onDelete={(id) =>
+                setContent((prev) => ({
+                  ...prev,
+                  en: {
+                    ...prev.en,
+                    clients: (prev.en.clients || []).filter((c) => c.id !== id),
+                  },
+                  ar: {
+                    ...prev.ar,
+                    clients: (prev.ar.clients || []).filter((c) => c.id !== id),
+                  },
+                }))
+              }
+            />
+          )}
+
+          {activeTab === 'projects' && <ProjectEditor locale={editingLang} projects={currentLangContent.projects} clients={currentLangContent.clients || []}
             onChange={projects => setContent(prev => ({ ...prev, [editingLang]: { ...prev[editingLang], projects } }))}
             onMedia={(slug, patch) => setContent(prev => ({ ...prev,
               en: { ...prev.en, projects: prev.en.projects.map(p => p.slug === slug ? { ...p, ...patch } : p) },
@@ -1408,7 +1570,72 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ initialLocale })
               const base: ProjectItem = { slug, title: '', client: '', summary: '', fullStory: '', category: 'Video', categoryKey: 'production', year: String(new Date().getFullYear()), verifiedScope: [], tags: [], sourceNote: '', isVerifiedProject: false, heroColor: 'from-green-800 to-black', disciplines: ['videography'], published: false, sortOrder: Math.max(0, ...prev.en.projects.map(p => p.sortOrder ?? 0)) + 1 };
               return { ...prev, en: { ...prev.en, projects: [...prev.en.projects, { ...base, title: 'New project' }] }, ar: { ...prev.ar, projects: [...prev.ar.projects, { ...base, title: 'مشروع جديد', category: 'الفيديو' }] } };
             })}
+            onDelete={slug => setContent(prev => ({
+              ...prev,
+              en: { ...prev.en, projects: prev.en.projects.filter(p => p.slug !== slug) },
+              ar: { ...prev.ar, projects: prev.ar.projects.filter(p => p.slug !== slug) },
+            }))}
           />}
+
+          {activeTab === 'blogs' && (
+            <BlogEditor
+              locale={editingLang}
+              blogs={currentLangContent.blogs || []}
+              onChange={(blogs) =>
+                setContent((prev) => ({
+                  ...prev,
+                  [editingLang]: { ...prev[editingLang], blogs },
+                }))
+              }
+              onAdd={() => {
+                const slug = `post-${Date.now().toString(36)}`;
+                const today = new Date().toISOString().split('T')[0];
+                const newEn: BlogPost = {
+                  slug,
+                  title: 'New Blog Post',
+                  excerpt: '',
+                  content: '## Introduction\n\nStart writing your article here...',
+                  author: 'Marketing Melon Team',
+                  category: 'Insights',
+                  tags: [],
+                  publishedAt: today,
+                  readTime: '3 min read',
+                  published: false,
+                };
+                const newAr: BlogPost = {
+                  slug,
+                  title: 'مقال جديد',
+                  excerpt: '',
+                  content: '## مقدمة\n\nابدأ كتابة المقال هنا...',
+                  author: 'فريق ماركتنج ميلون',
+                  category: 'مقالات',
+                  tags: [],
+                  publishedAt: today,
+                  readTime: '٣ دقائق قراءة',
+                  published: false,
+                };
+                setContent((prev) => ({
+                  ...prev,
+                  en: { ...prev.en, blogs: [newEn, ...(prev.en.blogs || [])] },
+                  ar: { ...prev.ar, blogs: [newAr, ...(prev.ar.blogs || [])] },
+                }));
+                return editingLang === 'ar' ? newAr : newEn;
+              }}
+              onDelete={(slug) =>
+                setContent((prev) => ({
+                  ...prev,
+                  en: {
+                    ...prev.en,
+                    blogs: (prev.en.blogs || []).filter((b) => b.slug !== slug),
+                  },
+                  ar: {
+                    ...prev.ar,
+                    blogs: (prev.ar.blogs || []).filter((b) => b.slug !== slug),
+                  },
+                }))
+              }
+            />
+          )}
 
           {/* TAB 6: LEADS & INQUIRIES CRM */}
           {activeTab === 'inquiries' && (

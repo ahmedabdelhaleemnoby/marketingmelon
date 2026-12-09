@@ -23,6 +23,14 @@ export interface ServiceItem {
 
 export type Discipline = 'branding' | 'social' | 'ads' | 'photography' | 'videography' | 'motion' | 'events' | 'web';
 
+export interface MediaGalleryItem {
+  title: string;
+  caption: string;
+  aspectRatio?: string;
+  video?: string;
+  image?: string;
+}
+
 export interface ProjectItem {
   slug: string;
   title: string;
@@ -44,13 +52,38 @@ export interface ProjectItem {
   disciplines?: Discipline[];
   sortOrder?: number;
   published?: boolean;
-  galleryItems?: {
-    title: string;
-    caption: string;
-    aspectRatio: string;
-    video?: string;
-    image?: string;
-  }[];
+  galleryItems?: MediaGalleryItem[];
+}
+
+export interface ClientImageItem {
+  url: string;
+  caption?: string;
+}
+
+export interface ClientItem {
+  id: string;
+  name: string;
+  subtitle?: string;
+  logo?: string;
+  website?: string;
+  images: ClientImageItem[];
+  published?: boolean;
+  sortOrder?: number;
+}
+
+export interface BlogPost {
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverImage?: string;
+  author: string;
+  category: string;
+  tags: string[];
+  publishedAt: string;
+  readTime?: string;
+  published?: boolean;
+  galleryItems?: MediaGalleryItem[];
 }
 
 export interface ProcessStep {

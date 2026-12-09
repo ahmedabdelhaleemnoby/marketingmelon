@@ -5,8 +5,10 @@ import { orderedProjects } from '@/lib/portfolio';
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://marketingmelon.online';
   const locales = ['en', 'ar'];
-  const projects = orderedProjects(getDynamicContent().en.projects).map(p => `/work/${p.slug}`);
-  const routes = ['', '/services', '/work', ...projects, '/about', '/request-service', '/contact'];
+  const content = getDynamicContent().en;
+  const projects = orderedProjects(content.projects).map(p => `/work/${p.slug}`);
+  const blogs = (content.blogs || []).filter(b => b.published !== false).map(b => `/blog/${b.slug}`);
+  const routes = ['', '/services', '/work', ...projects, '/blog', ...blogs, '/about', '/request-service', '/contact'];
 
   const sitemapEntries: MetadataRoute.Sitemap = [];
 

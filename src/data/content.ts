@@ -1,5 +1,5 @@
 import { getServices } from './capabilities';
-import { CompanyInfo, NavItem, ProcessStep, ProjectItem } from '@/types/content';
+import { BlogPost, ClientItem, CompanyInfo, NavItem, ProcessStep, ProjectItem } from '@/types/content';
 
 export const companyData: CompanyInfo = {
   name: 'Marketing Melon Agency',
@@ -47,6 +47,7 @@ export const siteContent = {
       { key: 'home', label: 'Home', href: '/en' },
       { key: 'services', label: 'Services', href: '/en/services' },
       { key: 'work', label: 'Work', href: '/en/work' },
+      { key: 'blog', label: 'Blog', href: '/en/blog' },
       { key: 'about', label: 'About', href: '/en/about' },
       { key: 'contact', label: 'Contact', href: '/en/contact' },
     ] as NavItem[],
@@ -562,12 +563,15 @@ export const siteContent = {
       disclaimer:
         'Official website for Marketing Melon Agency. Information verified against public agency records.',
     },
+    clients: [] as ClientItem[],
+    blogs: [] as BlogPost[],
   },
   ar: {
     nav: [
       { key: 'home', label: 'الرئيسية', href: '/ar' },
       { key: 'services', label: 'خدماتنا', href: '/ar/services' },
       { key: 'work', label: 'أعمالنا', href: '/ar/work' },
+      { key: 'blog', label: 'المدونة', href: '/ar/blog' },
       { key: 'about', label: 'من نحن', href: '/ar/about' },
       { key: 'contact', label: 'تواصل معنا', href: '/ar/contact' },
     ] as NavItem[],
@@ -1083,6 +1087,8 @@ export const siteContent = {
       disclaimer:
         'الموقع الرسمي لوكالة ماركتنج ميلون. جميع المعلومات موثقة وفق السجلات العامة للوكالة.',
     },
+    clients: [] as ClientItem[],
+    blogs: [] as BlogPost[],
   },
 };
 
@@ -1119,3 +1125,167 @@ siteContent.en.hero.badge = 'MARKETING MELON — EGYPT & SAUDI ARABIA';
 siteContent.ar.hero.badge = 'ماركتنج ميلون — مصر والسعودية';
 siteContent.ar.hero.tagline = 'من الفكرة إلى الصدارة';
 siteContent.ar.hero.subtitle = 'وكالة متكاملة للإبداع والتسويق الرقمي. أفكار جديدة، تصميم مدروس، وأعمال تدفع علامتك إلى الأمام.';
+
+// Default clients showcase (editable with unlimited images in Admin CMS)
+const defaultClientsEn: ClientItem[] = [
+  {
+    id: 'al-eairy',
+    name: 'Al Eairy Residence',
+    subtitle: 'Hospitality · Saudi Arabia',
+    images: [
+      { url: '/images/work/al-eairy-residence.png', caption: 'Al Eairy Residence Campaign' },
+      { url: '/images/work/al-eairy-interior.jpg', caption: 'Interior Photography' },
+      { url: '/images/work/al-eairy-national-day.png', caption: 'Saudi National Day Creative' },
+    ],
+    published: true,
+    sortOrder: 0,
+  },
+  {
+    id: 'trova',
+    name: 'Trova Tourism',
+    subtitle: 'Travel & Hospitality · Egypt',
+    images: [
+      { url: '/images/work/trova-luxury.jpg', caption: 'Luxury Resort Campaign' },
+      { url: '/images/work/trova-sharm.jpg', caption: 'Sharm El Sheikh' },
+      { url: '/images/work/trova-dahab.jpg', caption: 'Dahab Experience' },
+      { url: '/images/work/trova-hurghada.jpg', caption: 'Hurghada Resorts' },
+    ],
+    published: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'biolife',
+    name: 'BioLife Clinic',
+    subtitle: 'Medical & Healthcare',
+    images: [
+      { url: '/images/work/biolife-clinic.jpg', caption: 'BioLife Clinic Production' },
+      { url: '/images/work/biolife-profile.png', caption: 'Brand Profile' },
+      { url: '/images/work/biolife-kh4.jpg', caption: 'Clinic Visuals' },
+    ],
+    published: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'a26',
+    name: 'A26 Café & Lounge',
+    subtitle: 'F&B & Lifestyle',
+    images: [
+      { url: '/images/work/a26-restaurant.jpg', caption: 'A26 Culinary Shoot' },
+      { url: '/images/work/a26-christmas.jpg', caption: 'Seasonal Campaign' },
+    ],
+    published: true,
+    sortOrder: 3,
+  },
+  {
+    id: 'atheel',
+    name: 'Atheel CX',
+    subtitle: 'Customer Experience',
+    images: [],
+    published: true,
+    sortOrder: 4,
+  },
+];
+
+const defaultClientsAr: ClientItem[] = [
+  {
+    id: 'al-eairy',
+    name: 'مجموعة العيري ريزيدنس',
+    subtitle: 'الضيافة · المملكة العربية السعودية',
+    images: defaultClientsEn[0].images,
+    published: true,
+    sortOrder: 0,
+  },
+  {
+    id: 'trova',
+    name: 'تروفا للسياحة',
+    subtitle: 'السياحة والسفر · مصر',
+    images: defaultClientsEn[1].images,
+    published: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'biolife',
+    name: 'عيادات بايو لايف',
+    subtitle: 'الرعاية الصحية والطبية',
+    images: defaultClientsEn[2].images,
+    published: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'a26',
+    name: 'A26 كافيه ولاونج',
+    subtitle: 'المطاعم والضيافة',
+    images: defaultClientsEn[3].images,
+    published: true,
+    sortOrder: 3,
+  },
+  {
+    id: 'atheel',
+    name: 'أثيل لتجربة العملاء',
+    subtitle: 'تجربة العملاء والفعاليات',
+    images: [],
+    published: true,
+    sortOrder: 4,
+  },
+];
+
+siteContent.en.clients = defaultClientsEn;
+siteContent.ar.clients = defaultClientsAr;
+
+siteContent.en.blogs = [
+  {
+    slug: 'creative-strategy-meets-performance-eg-ksa',
+    title: 'Where Creative Strategy Meets Performance Across Egypt & Saudi Arabia',
+    excerpt: 'Why memorable brand storytelling and disciplined media buying belong under one roof—and how regional brands turn attention into measurable growth.',
+    content: `## Beyond Generic Campaigns\n\nIn fast-moving markets like Riyadh and Cairo, audiences scroll past hundreds of polished ads every day. What stops them isn't louder spending—it's a sharper perspective.\n\nAt Marketing Melon, we treat creative direction and performance marketing as two halves of the same engine:\n\n- **Clear brand positioning** before a single dirham or riyal is spent on ads\n- **Platform-native video & photography** tailored to how people actually watch\n- **Continuous creative testing** driven by real conversion data\n\n> Fresh ideas only matter when they move your business forward.\n\n### Building Trust Through Production\n\nWhether it is hospitality photography in Saudi Arabia or high-trust medical storytelling in Egypt, authentic visual production builds credibility faster than stock templates ever could.`,
+    coverImage: '/images/hero-3d-banner.png',
+    author: 'Marketing Melon Team',
+    category: 'Strategy',
+    tags: ['Strategy', 'Performance', 'KSA & Egypt'],
+    publishedAt: '2026-03-15',
+    readTime: '4 min read',
+    published: true,
+  },
+  {
+    slug: 'visual-production-that-converts',
+    title: 'How Ground & Drone Video Production Elevates Hospitality and Real Estate Brands',
+    excerpt: 'A behind-the-scenes look at planning shoots that serve both brand prestige and high-converting social campaigns.',
+    content: `## Shooting With the Funnel in Mind\n\nToo many brand films look impressive in a boardroom but fail on mobile screens. Before our cameras roll, we map every shot to where it will live—hero web banners, vertical reels, and paid acquisition hooks.\n\n### 3 Keys to High-Impact Production\n\n- **First 3 seconds matter:** Open with movement, texture, or an unmistakable sense of place.\n- **Capture modular cutdowns:** Every hero shoot should yield 6–10 vertical story variations.\n- **Pair ground intimacy with aerial scale:** Drone cinematography frames location and prestige instantly.`,
+    coverImage: '/images/work/al-eairy-residence.png',
+    author: 'Production Studio',
+    category: 'Production',
+    tags: ['Video Production', 'Drone', 'Hospitality'],
+    publishedAt: '2026-02-20',
+    readTime: '3 min read',
+    published: true,
+  },
+];
+
+siteContent.ar.blogs = [
+  {
+    slug: 'creative-strategy-meets-performance-eg-ksa',
+    title: 'حين تلتقي الاستراتيجية الإبداعية بالأداء الإعلاني في مصر والسعودية',
+    excerpt: 'لماذا يجب أن يجتمع السرد البصري المميز مع إدارة الحملات الممولة تحت سقف واحد لتحقيق نمو حقيقي وقابل للقياس.',
+    content: `## ما وراء الحملات التقليدية\n\nفي أسواق سريعة التطور مثل الرياض والقاهرة، يمر الجمهور يومياً بمئات الإعلانات. ما يلفت الانتباه حقاً ليس زيادة الميزانية فحسب، بل وضوح الفكرة وزاوية الطرح.\n\nفي ماركتنج ميلون، نجمع بين التوجيه الإبداعي والتسويق المبني على البيانات كمحرك واحد:\n\n- **تموضع واضح للعلامة التجارية** قبل إطلاق أي حملة إعلانية\n- **إنتاج فيديو وتصوير احترافي** يناسب طبيعة كل منصة\n- **اختبار مستمر للمحتوى** بناءً على نتائج التحويل الفعلية\n\n> الأفكار الجديدة تكتسب قيمتها الحقيقية عندما تدفع علامتك للأمام.\n\n### بناء الثقة عبر الإنتاج المرئي\n\nسواء في قطاع الضيافة والعقارات في السعودية أو العيادات والخدمات في مصر، يظل التصوير الحقيقي المخصص لعلامتك هو الأسرع في بناء المصداقية.`,
+    coverImage: '/images/hero-3d-banner.png',
+    author: 'فريق ماركتنج ميلون',
+    category: 'استراتيجية',
+    tags: ['استراتيجية', 'تسويق رقمي', 'السعودية ومصر'],
+    publishedAt: '2026-03-15',
+    readTime: '٤ دقائق قراءة',
+    published: true,
+  },
+  {
+    slug: 'visual-production-that-converts',
+    title: 'كيف يرفع التصوير الأرضي والدرون قيمة علامات الضيافة والعقارات',
+    excerpt: 'نظرة على كواليس التخطيط للإنتاج المرئي بحيث يخدم هيبة العلامة التجارية وحملات السوشيال ميديا في وقت واحد.',
+    content: `## التصوير بعقلية الحملة التسويقية\n\nقبل بدء أي يوم تصوير، نخطط لكل لقطة وفق المكان الذي ستُعرض فيه: بنر الموقع الرئيسي، ريلز السوشيال ميديا، أو إعلانات الاستحواذ الممولة.\n\n### ٣ ركائز لإنتاج مرئي مؤثر\n\n- **أول ٣ ثوانٍ تحسم الانتباه:** ابدأ بحركة واضحة أو لقطة تعكس هوية المكان فوراً.\n- **مخرجات متعددة من يوم واحد:** استخرج من كل تصوير رئيسي باقة من اللقطات الطولية والعرضية.\n- **الدمج بين القرب والاتساع:** لقطات الدرون تبرز الموقع والحجم، والتصوير الأرضي ينقل التفاصيل والتجربة.`,
+    coverImage: '/images/work/al-eairy-residence.png',
+    author: 'استوديو الإنتاج',
+    category: 'إنتاج مرئي',
+    tags: ['إنتاج فيديو', 'درون', 'ضيافة'],
+    publishedAt: '2026-02-20',
+    readTime: '٣ دقائق قراءة',
+    published: true,
+  },
+];

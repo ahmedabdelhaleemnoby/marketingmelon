@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { getDynamicContent } from '@/data/store';
 import { ProjectMedia } from '@/components/work/ProjectMedia';
+import { ProjectGallery } from '@/components/work/ProjectGallery';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { CtaBanner } from '@/components/home/CtaBanner';
 import { disciplineLabel, projectDisciplines, mediaUrl, orderedProjects } from '@/lib/portfolio';
@@ -43,10 +44,13 @@ export default async function ProjectPage({ params }: Props) {
           <Link href={`/${locale}/request-service`} className="pill-button">{ar ? 'لنعمل معاً' : 'Let’s work together'}<ArrowUpRight size={18} /></Link>
         </aside>
       </div>
-      {gallery.length > 0 && <section className="project-gallery">
-        <h2>{ar ? 'من المشروع' : 'From the project'}</h2>
-        <div className="portfolio-grid">{gallery.map((item, i) => <figure key={i}><ProjectMedia image={item.image} video={item.video} title={item.title} locale={locale} /><figcaption><h3>{item.title}</h3><p>{item.caption}</p></figcaption></figure>)}</div>
-      </section>}
+      {gallery.length > 0 && (
+        <ProjectGallery
+          gallery={gallery}
+          projectTitle={project.title}
+          locale={locale}
+        />
+      )}
       {next && <Link className="project-next" href={`/${locale}/work/${next.slug}`}>
         <span>{ar ? 'المشروع التالي' : 'Next project'}</span><strong>{next.client}</strong><ArrowUpRight size={28} aria-hidden="true" />
       </Link>}
